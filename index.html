@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Franklin Tutors Clearance</title>
+<meta name="claude:search" content="Project website for a school missing-work clearance system. Explains how students submit proof that late work was turned in and how staff review it, with screenshots, buttons to open the student form and staff portal, and project details. Plain, official form-style design.">
+<meta name="description" content="Students submit proof of a completed assignment; Tutors staff review and clear it in one place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Plain institutional look: white page, black type, one blue, Public Sans. */
+  :root{--ink:#1b1b1b;--sub:#565c65;--line:#a9aeb1;--soft:#dfe1e2;--bg:#f0f0f0;--blue:#005ea2;--blue-d:#1a4480;--ok:#00a91c;--warn:#e5a000;--bad:#b50909;--focus:#2491ff}
+  *{box-sizing:border-box;min-width:0}
+  [hidden]{display:none!important}
+  html{scroll-padding-top:20px}
+  body{margin:0;font-family:"Public Sans",Arial,sans-serif;color:var(--ink);background:#fff;font-size:17px;line-height:1.55;overflow-x:clip}
+  a{color:var(--blue)}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+  .top{border-bottom:1px solid var(--soft)}
+  .top .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+  .brand{font-weight:700;font-size:18px;text-decoration:none;color:var(--ink)}.brand span{font-weight:400;color:var(--sub)}
+  .top nav{display:flex;gap:20px;flex-wrap:wrap;font-size:15px}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#">Franklin School <span>| Tutors Clearance</span></a>
+  <nav><a href="#how">How it works</a><a href="#staff">For staff</a><a href="#privacy">Privacy</a><a href="#about">About</a></nav>
+</div></header>
+
+<style>
+  .hero{padding:56px 0 48px;border-bottom:1px solid var(--soft)}
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px;align-items:center}
+  .hero h1{font-size:clamp(34px,4.6vw,50px);line-height:1.06;margin:0 0 16px;font-weight:800;text-wrap:balance}
+  .hero p.lede{font-size:19px;margin:0 0 28px;max-width:46ch}
+  .ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-block;font-weight:700;font-size:17px;text-decoration:none;border-radius:4px;padding:13px 22px}
+  .btn.pri{background:var(--blue);color:#fff}.btn.pri:hover{background:var(--blue-d)}
+  .btn.out{color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+  .btn.off{background:#c9c9c9;color:#454545;pointer-events:none}
+  .setup-note{margin-top:14px;font-size:14px;color:var(--bad)}
+  .frame{border:1px solid var(--line);box-shadow:0 18px 40px -24px rgba(0,0,0,.45);background:#fff}
+  .frame .bar{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--soft);background:var(--bg)}
+  .frame .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+  .frame img{display:block;width:100%;height:auto}
+  @media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:36px}}
+</style>
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Get cleared from Tutors without the email chase.</h1>
+    <p class="lede">Turned in your missing assignment? Submit proof in one short form. Tutors staff review it in one place, and you get an email the moment you’re cleared.</p>
+    <div class="ctas">
+      <a class="btn pri" id="studentBtn" href="#" target="_blank" rel="noopener">Submit the clearance form</a>
+      <a class="btn out" id="staffBtn" href="#" target="_blank" rel="noopener">Staff login</a>
+    </div>
+    <p class="setup-note" id="setupNote" hidden>Links not connected yet: paste your web app link into APP_URL at the bottom of index.html.</p>
+  </div>
+  <div class="frame" aria-label="Screenshot of the student form"><div class="bar"><i></i><i></i><i></i></div>
+    <img src="images/student-form.png" alt="The Tutors clearance form with fields for name, assignment, class, links and a screenshot upload" width="1920" height="1230"></div>
+</div></section>
+
+<style>
+  section.band{padding:60px 0;border-bottom:1px solid var(--soft)}
+  h2{font-size:32px;line-height:1.15;margin:0 0 10px;text-wrap:balance}
+  .intro{color:var(--sub);margin:0 0 32px;max-width:62ch}
+  .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--ink)}
+  .step{padding:22px 22px 24px;border-right:1px solid var(--ink);position:relative}
+  .step:last-child{border-right:0}
+  .step .n{display:inline-grid;place-items:center;width:34px;height:34px;background:var(--ink);color:#fff;font-weight:800;margin-bottom:12px}
+  .step h3{margin:0 0 6px;font-size:20px}
+  .step p{margin:0;color:var(--sub);font-size:16px}
+  .tag{display:inline-block;margin-top:14px;font-size:14px;font-weight:700;padding:1px 8px;border-left:4px solid}
+  .tag.p{border-color:var(--warn);background:#faf3d1}.tag.c{border-color:var(--ok);background:#ecf3ec}.tag.r{border-color:var(--bad);background:#f4e3db}
+  @media(max-width:760px){.flow{grid-template-columns:1fr}.step{border-right:0;border-bottom:1px solid var(--ink)}.step:last-child{border-bottom:0}}
+</style>
+<section class="band" id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <p class="intro">Students no longer have to email the Tutors lead or show up in person to prove an assignment is done.</p>
+  <div class="flow">
+    <div class="step"><span class="n">1</span><h3>Submit on Canvas</h3><p>Turn in the missing assignment on Canvas like you normally would.</p></div>
+    <div class="step"><span class="n">2</span><h3>Send proof</h3><p>Fill out the clearance form: your name, the assignment, any links, and a screenshot of the submission. Your school email is added automatically.</p><span class="tag p">Pending review</span></div>
+    <div class="step"><span class="n">3</span><h3>Get cleared</h3><p>A staff member checks the screenshot and approves it, or returns it with a reason. Either way, you get an email right away.</p><span class="tag c">Cleared</span> <span class="tag r">Returned</span></div>
+  </div>
+</div></section>
+
+<style>
+  .split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;align-items:start}
+  .feat{list-style:none;margin:0;padding:0}
+  .feat li{padding:14px 0;border-bottom:1px solid var(--soft)}
+  .feat li:first-child{padding-top:0}
+  .feat b{display:block;font-size:18px}
+  .feat span{color:var(--sub);font-size:16px}
+  @media(max-width:860px){.split{grid-template-columns:1fr}}
+</style>
+<section class="band" id="staff"><div class="wrap split">
+  <div class="frame" aria-label="Screenshot of the staff portal"><div class="bar"><i></i><i></i><i></i></div>
+    <img src="images/staff-portal.png" alt="The staff portal: a table of submissions waiting for review, with a selected submission showing its screenshot and Approve and Return buttons" width="1920" height="1230" loading="lazy"></div>
+  <div>
+    <h2>Built for the people who review it</h2>
+    <p class="intro">The staff portal replaces checking form responses against a list by hand.</p>
+    <ul class="feat">
+      <li><b>One review queue</b><span>Every submission waiting for review, oldest first, with the screenshot and links side by side.</span></li>
+      <li><b>Approve or return in one click</b><span>Returns need a reason, so the student knows exactly what to fix.</span></li>
+      <li><b>Automatic emails</b><span>Students get a receipt when they submit and an update when it’s reviewed.</span></li>
+      <li><b>Staff logins</b><span>Each staff member gets their own username and password. The coordinator adds, resets or turns off accounts.</span></li>
+      <li><b>Everything in one spreadsheet</b><span>Every submission and decision is saved in a Google Sheet, with a full activity log.</span></li>
+    </ul>
+  </div>
+</div></section>
+
+<style>
+  .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+  .cols h3{margin:0 0 6px;font-size:19px}
+  .cols p{margin:0;color:var(--sub);font-size:16px}
+  @media(max-width:760px){.cols{grid-template-columns:1fr;gap:22px}}
+</style>
+<section class="band" id="privacy"><div class="wrap">
+  <h2>Privacy and security</h2>
+  <p class="intro">Student information stays inside the school’s own Google account.</p>
+  <div class="cols">
+    <div><h3>School sign-in</h3><p>Students sign in with their school Google account, so submissions can’t be made under someone else’s name.</p></div>
+    <div><h3>Students see only their own</h3><p>Each student sees only their own submissions and their status. Screenshots are stored in the school’s Google Drive.</p></div>
+    <div><h3>Protected staff access</h3><p>The portal needs a staff login. Passwords are never stored, only a scrambled (hashed) version. Repeated wrong guesses lock the username for 15 minutes.</p></div>
+  </div>
+</div></section>
+
+<style>
+  .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
+  .facts{border-top:2px solid var(--ink)}
+  .facts div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--soft);font-size:16px}
+  .facts dt{color:var(--sub)}.facts dd{margin:0;font-weight:600;text-align:right}
+  .facts dl{margin:0}
+  @media(max-width:760px){.about{grid-template-columns:1fr}}
+</style>
+<section class="band" id="about"><div class="wrap about">
+  <div>
+    <h2>About the project</h2>
+    <p>Students assigned to Tutors for missing work used to clear themselves through a Google Form, and the lead then checked each response by hand. This project turns that into one connected system: a clearer form for students, a review queue for staff, and automatic updates for everyone.</p>
+    <p>Designed and built by <b>Jiyan Bansal</b>, a student at Franklin School in Jersey City.</p>
+  </div>
+  <div class="facts"><dl>
+    <div><dt>Status</dt><dd>Prototype, ready for a pilot</dd></div>
+    <div><dt>Runs on</dt><dd>Google Apps Script, Sheets, Drive</dd></div>
+    <div><dt>Cost to run</dt><dd>$0</dd></div>
+    <div><dt>Source code</dt><dd><a href="#" id="repoLink">View on GitHub</a></dd></div>
+  </dl></div>
+</div></section>
+
+<style>
+  footer{padding:28px 0 40px;color:var(--sub);font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+<footer><div class="wrap">
+  <span>Franklin Tutors Clearance · A student-built tool for Franklin School</span>
+  <span>Questions? Contact the Tutors coordinator.</span>
+</div></footer>
+
+<script>
+{
+  // ============ EDIT THESE TWO LINES ============
+  const APP_URL  = '';   // your Apps Script web app link, ending in /exec
+  const REPO_URL = '';   // your GitHub repository link (optional)
+  // ==============================================
+  const s = document.getElementById('studentBtn'), a = document.getElementById('staffBtn');
+  if (APP_URL) {
+    s.href = APP_URL;
+    a.href = APP_URL + (APP_URL.indexOf('?') === -1 ? '?' : '&') + 'page=admin';
+  } else {
+    [s, a].forEach(b => { b.classList.add('off'); b.removeAttribute('target'); });
+    document.getElementById('setupNote').hidden = false;
+  }
+  const r = document.getElementById('repoLink');
+  if (REPO_URL) { r.href = REPO_URL; r.target = '_blank'; r.rel = 'noopener'; } else { r.parentElement.parentElement.hidden = true; }
+}
+</script>
+</body>
+</html>

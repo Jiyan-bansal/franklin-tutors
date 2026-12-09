@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutors Clearance — Staff</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1b1b1b;--sub:#565c65;--line:#a9aeb1;--soft:#dfe1e2;--bg:#f0f0f0;--blue:#005ea2;--blue-d:#1a4480;--focus:#2491ff;--sel:#e7f2f5;
+    --ok:#00a91c;--ok-d:#008817;--ok-bg:#ecf3ec;--warn:#e5a000;--warn-bg:#faf3d1;--bad:#b50909;--bad-bg:#f4e3db}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Public Sans",Arial,sans-serif;color:var(--ink);background:#fff;font-size:16px;line-height:1.45}
+  a{color:var(--blue)}
+  [hidden]{display:none!important}
+  header{border-bottom:1px solid var(--soft)}
+  .hbar{max-width:1280px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .school{font-weight:700;font-size:18px}.school span{font-weight:400;color:var(--sub)}
+  .hr{display:flex;gap:16px;align-items:center;font-size:14px;color:var(--sub);flex-wrap:wrap}
+  .lnk{background:none;border:0;padding:0;font:inherit;color:var(--blue);text-decoration:underline;cursor:pointer}
+  .lnk.on{color:var(--ink);font-weight:700;text-decoration:none}
+  main{max-width:1280px;margin:0 auto;padding:22px 20px 60px}
+  h1{font-size:28px;margin:0 0 14px}
+  h2{font-size:21px;margin:0 0 10px}
+  label{display:block;font-weight:700;margin:14px 0 4px}
+  .hint{display:block;font-size:14px;color:var(--sub);margin:-2px 0 6px}
+  input[type=text],input[type=password],input[type=search],select,textarea{font:inherit;font-size:16px;border:1px solid var(--ink);border-radius:0;padding:8px 10px;color:var(--ink);background:#fff;width:100%}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:0}
+  .btn{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:4px;padding:10px 18px;cursor:pointer}
+  .btn.pri{background:var(--blue);color:#fff}.btn.pri:hover{background:var(--blue-d)}
+  .btn.go{background:var(--ok-d);color:#fff}.btn.go:hover{background:#216e1f}
+  .btn.no{background:#fff;color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad)}
+  .btn.plain{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+  .btn.sm{font-size:14px;padding:6px 10px}
+  .btn:disabled{background:#c9c9c9;color:#454545;box-shadow:none;cursor:default}
+  .alert{border-left:6px solid;padding:10px 14px;margin:14px 0;font-size:15px}
+  .alert.err{border-color:var(--bad);background:var(--bad-bg)}.alert.ok{border-color:var(--ok);background:var(--ok-bg)}.alert.info{border-color:var(--blue);background:var(--sel)}
+  .muted{font-size:14px;color:var(--sub)}
+  /* login */
+  .auth{max-width:420px;margin:48px auto;padding:0 20px}
+  .auth h1{margin-bottom:6px}
+  .auth .btn{margin-top:20px;width:100%}
+  /* review */
+  .stats{display:flex;border:1px solid var(--soft);margin-bottom:20px;flex-wrap:wrap}
+  .stat{flex:1;min-width:150px;padding:12px 16px;border-right:1px solid var(--soft)}
+  .stat:last-child{border-right:0}
+  .stat b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat span{font-size:14px;color:var(--sub)}
+  .stat.hot b{color:var(--bad)}
+  .tools{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+  .tabs{display:flex;gap:2px;flex-wrap:wrap}
+  .tab{background:none;border:0;border-bottom:4px solid transparent;font:inherit;font-weight:600;color:var(--sub);padding:8px 12px 6px;cursor:pointer}
+  .tab.on{color:var(--ink);border-color:var(--blue)}
+  .tab small{font-weight:400;margin-left:3px}
+  #q{width:260px;margin-bottom:8px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 420px;align-items:start}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:14px;color:var(--sub);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:11px 12px;border-bottom:1px solid var(--soft);vertical-align:top}
+  #list tbody tr{cursor:pointer}
+  #list tbody tr:hover{background:#f7f9fa}
+  #list tbody tr.on{background:var(--sel);box-shadow:inset 4px 0 0 var(--blue)}
+  .nm{font-weight:600}.em{font-size:14px;color:var(--sub)}
+  .t{white-space:nowrap;color:var(--sub);font-size:14px}
+  .st{display:inline-block;font-size:13px;font-weight:700;padding:1px 7px;border-left:4px solid;white-space:nowrap}
+  .st.p{border-color:var(--warn);background:var(--warn-bg)}.st.c{border-color:var(--ok);background:var(--ok-bg)}.st.r{border-color:var(--bad);background:var(--bad-bg)}.st.off{border-color:var(--line);background:var(--bg)}
+  .empty{padding:40px 12px;color:var(--sub)}
+  .panel{border-left:1px solid var(--line);min-height:420px;position:sticky;top:0;max-height:100vh;overflow:auto}
+  .pin{padding:18px 20px 24px}
+  .pin h2{margin-bottom:2px;line-height:1.25}
+  .pin .close{display:none}
+  dl{margin:14px 0 0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 10px;font-size:15px}
+  dt{color:var(--sub)}dd{margin:0;overflow-wrap:anywhere}
+  .shot{display:block;width:100%;margin:16px 0 4px;border:1px solid var(--line);background:var(--bg);cursor:zoom-in;max-height:340px;object-fit:contain}
+  .noshot{margin:16px 0 4px;border:1px dashed var(--line);padding:26px;text-align:center;color:var(--sub);font-size:15px}
+  .quote{margin:12px 0 0;padding:8px 12px;border-left:4px solid var(--soft);background:#f7f9fa;font-size:15px}
+  .acts{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+  .ret{margin-top:16px;border-top:1px solid var(--soft);padding-top:4px}
+  .ret textarea{min-height:70px}
+  .decided{margin-top:16px;padding:10px 12px;border-left:6px solid;font-size:15px}
+  .decided.c{border-color:var(--ok);background:var(--ok-bg)}.decided.r{border-color:var(--bad);background:var(--bad-bg)}
+  .hintp{padding:40px 20px;color:var(--sub)}
+  /* staff + password */
+  .narrow{max-width:520px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  .pwrow{display:flex;gap:8px}.pwrow input{flex:1}
+  .cred{border:2px solid var(--ink);padding:14px 16px;margin:16px 0;font-size:16px}
+  .cred code{font-size:17px;font-weight:700;background:var(--bg);padding:1px 6px}
+  .staff td .btn{margin:0 6px 4px 0}
+  .inline{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.inline input{width:180px}
+  .wrapmsg{max-width:640px;margin:40px auto;padding:0 20px}
+  .toast{position:fixed;left:20px;bottom:20px;background:var(--ink);color:#fff;padding:10px 16px;font-size:15px;z-index:40;border-left:6px solid var(--ok);max-width:calc(100% - 40px)}
+  .toast.err{border-color:var(--bad)}
+  .zoom{position:fixed;inset:0;background:rgba(0,0,0,.8);display:grid;place-items:center;z-index:50;padding:24px;cursor:zoom-out}
+  .zoom img{max-width:100%;max-height:100%;background:#fff}
+  @media(max-width:960px){
+    .layout{grid-template-columns:minmax(0,1fr)}
+    .panel{display:none;position:fixed;inset:0;max-height:none;background:#fff;border:0;z-index:30}
+    .panel.show{display:block}
+    .pin .close{display:inline-block;margin-bottom:12px}
+    .cl{display:none}
+    #q{width:100%}
+    .grid2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<header><div class="hbar">
+  <div class="school">Franklin School <span>| Tutors staff</span></div>
+  <div class="hr" id="nav" hidden>
+    <span id="who"></span>
+    <button class="lnk on" data-view="review">Submissions</button>
+    <button class="lnk" data-view="staff" id="navStaff" hidden>Manage staff</button>
+    <button class="lnk" data-view="password">Change password</button>
+    <a id="sheet" href="#" target="_blank" rel="noopener" hidden>Spreadsheet</a>
+    <button class="lnk" id="logout">Log out</button>
+  </div>
+</div></header>
+
+<!-- Login / first-time setup -->
+<div class="wrapmsg" id="booting"><p class="muted">Loading…</p></div>
+<section class="auth" id="auth" hidden>
+  <div id="loginBox" hidden>
+    <h1>Staff login</h1>
+    <p class="muted">Use the username and password the Tutors coordinator gave you.</p>
+    <div id="loginMsg"></div>
+    <form id="loginForm" novalidate>
+      <label for="lu">Username</label><input type="text" id="lu" autocomplete="username" autocapitalize="none">
+      <label for="lp">Password</label><input type="password" id="lp" autocomplete="current-password">
+      <button class="btn pri" type="submit">Log in</button>
+    </form>
+  </div>
+  <div id="ownerBox" hidden>
+    <h1>Create the Owner account</h1>
+    <p class="muted">First-time setup. The Owner can add and remove other staff logins. Only the Google account that owns this app can do this.</p>
+    <div id="ownerMsg"></div>
+    <form id="ownerForm" novalidate>
+      <label for="on">Your name</label><span class="hint">Shown to students, e.g. “Mr. Lopez”</span><input type="text" id="on">
+      <label for="ou">Username</label><span class="hint">3–30 letters or numbers, no spaces</span><input type="text" id="ou" autocapitalize="none">
+      <label for="op">Password</label><span class="hint">At least 8 characters</span><input type="password" id="op" autocomplete="new-password">
+      <button class="btn pri" type="submit">Create Owner account</button>
+    </form>
+  </div>
+  <div id="noOwnerBox" hidden>
+    <h1>Not set up yet</h1>
+    <p>The person who owns this app needs to open this page first and create the Owner account.</p>
+  </div>
+</section>
+
+<main id="app" hidden>
+  <!-- Review -->
+  <section id="v-review">
+    <h1>Clearance submissions</h1>
+    <div class="stats" id="stats"></div>
+    <div class="tools"><div class="tabs" id="tabs"></div><input type="search" id="q" placeholder="Search name, email, assignment" aria-label="Search"></div>
+    <div class="layout">
+      <div id="list"><p class="empty">Loading…</p></div>
+      <aside class="panel" id="panel"><div class="hintp">Select a submission to review it.</div></aside>
+    </div>
+  </section>
+
+  <!-- Manage staff (Owner only) -->
+  <section id="v-staff" hidden>
+    <h1>Manage staff</h1>
+    <p class="muted">Everyone listed here can log in and review submissions. Only Owners can see this page.</p>
+    <div id="credBox"></div>
+    <div id="staffList"><p class="empty">Loading…</p></div>
+    <h2 style="margin-top:34px">Add a staff member</h2>
+    <form id="addForm" class="narrow" novalidate>
+      <div class="grid2">
+        <div><label for="an">Name</label><span class="hint">e.g. Ms. Rivera</span><input type="text" id="an"></div>
+        <div><label for="au">Username</label><span class="hint">e.g. rivera</span><input type="text" id="au" autocapitalize="none"></div>
+      </div>
+      <label for="ar">Role</label>
+      <select id="ar"><option value="Reviewer">Reviewer: can review submissions</option><option value="Owner">Owner: can also manage staff</option></select>
+      <label for="ap">Temporary password</label><span class="hint">Give this to them. They can change it after logging in.</span>
+      <div class="pwrow"><input type="text" id="ap" autocomplete="off"><button type="button" class="btn plain" id="gen">Generate</button></div>
+      <button class="btn pri" type="submit" style="margin-top:18px">Create login</button>
+    </form>
+  </section>
+
+  <!-- Change password -->
+  <section id="v-password" class="narrow" hidden>
+    <h1>Change your password</h1>
+    <div id="pwMsg"></div>
+    <form id="pwForm" novalidate>
+      <label for="pc">Current password</label><input type="password" id="pc" autocomplete="current-password">
+      <label for="pn">New password</label><span class="hint">At least 8 characters</span><input type="password" id="pn" autocomplete="new-password">
+      <label for="pn2">Type the new password again</label><input type="password" id="pn2" autocomplete="new-password">
+      <button class="btn pri" type="submit" style="margin-top:18px">Save new password</button>
+    </form>
+  </section>
+</main>
+
+<div id="fatal" class="wrapmsg" hidden></div>
+<script>
+// Shows any page error at the top of the page instead of a blank screen
+window.addEventListener('error', function (e) {
+  var b = document.getElementById('fatal');
+  b.hidden = false;
+  b.innerHTML = '<div class="alert err"><b>The page hit an error.</b> ' + String(e.message || 'unknown').replace(/[<>&]/g, '') +
+    '<br>Re-paste all of Admin.html (scroll to the very end when copying), save, then Deploy, Manage deployments, New version.</div>';
+});
+</script>
+<!--DEMO-->
+<script>
+{
+const LIVE = !!(window.google && google.script && google.script.run);
+function call(fn, ...args) {
+  if (!LIVE) return window.DemoAPI[fn](...args);
+  return new Promise((resolve, reject) => {
+    google.script.run.withSuccessHandler(resolve)
+      .withFailureHandler(e => reject(new Error((e && e.message) || String(e))))[fn](...args);
+  });
+}
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const box = (kind, text) => text ? `<div class="alert ${kind}" role="alert">${esc(text)}</div>` : '';
+const when = iso => {
+  if (!iso) return '';
+  const d = new Date(iso), m = Math.round((Date.now() - d) / 60000);
+  if (m < 60) return `${Math.max(m, 1)} min ago`;
+  if (m < 1440) return `${Math.round(m / 60)} hr ago`;
+  return d.toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+};
+const full = iso => iso ? new Date(iso).toLocaleString(undefined, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '—';
+const CLS = {'Pending review': 'p', 'Cleared': 'c', 'Returned': 'r'};
+const TABS = [['Pending review', 'Needs review'], ['Cleared', 'Cleared'], ['Returned', 'Returned'], ['all', 'All']];
+const REASONS = [
+  'Screenshot doesn’t show the assignment was submitted',
+  'Screenshot is for a different assignment',
+  'Assignment isn’t submitted on Canvas yet',
+  'Screenshot is unreadable or cut off',
+  'Link doesn’t open (check the sharing settings)',
+  'Other (explain below)',
+];
+const S = { token: null, user: null, data: null, view: 'review', tab: 'Pending review', q: '', sel: null, returning: false, busy: false, staff: null, resetFor: null };
+
+// ---- session ----
+function saveToken(t) { S.token = t; try { t ? sessionStorage.setItem('tc_token', t) : sessionStorage.removeItem('tc_token'); } catch (e) {} }
+function loadToken() { try { return sessionStorage.getItem('tc_token'); } catch (e) { return null; } }
+
+async function api(fn, ...args) {
+  try { return await call(fn, S.token, ...args); }
+  catch (e) {
+    if (/SESSION_EXPIRED/.test(e.message)) { saveToken(null); showAuth('Your session ended. Please log in again.'); throw new Error('Logged out'); }
+    throw e;
+  }
+}
+
+const SLOW_MSG = 'This is taking too long. The most common cause: your browser is signed into more than one Google account. ' +
+  'Open this link in an Incognito/Private window and sign in with only the account that owns the app.';
+async function start() {
+  const slow = setTimeout(() => { $('booting').innerHTML = box('info', SLOW_MSG); }, 12000);
+  try { await startInner(); } finally { clearTimeout(slow); $('booting').hidden = true; }
+}
+async function startInner() {
+  const t = loadToken();
+  if (t) {
+    S.token = t;
+    try { S.data = await call('getAdminData', t); S.user = S.data.user; enterApp(); return; }
+    catch (e) { saveToken(null); }
+  }
+  showAuth();
+}
+
+async function showAuth(msg) {
+  $('app').hidden = true; $('nav').hidden = true; $('auth').hidden = false;
+  ['loginBox', 'ownerBox', 'noOwnerBox'].forEach(id => $(id).hidden = true);
+  let st;
+  try { st = await call('getAuthStatus'); }
+  catch (e) { $('loginBox').hidden = false; $('loginMsg').innerHTML = box('err', e.message); return; }
+  if (st.needsOwner) { $(st.canCreateOwner ? 'ownerBox' : 'noOwnerBox').hidden = false; return; }
+  $('loginBox').hidden = false;
+  $('loginMsg').innerHTML = box('info', msg || '');
+  $('lu').focus();
+}
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Logging in…';
+  try {
+    const r = await call('login', $('lu').value, $('lp').value);
+    saveToken(r.token); S.user = r.user; $('lp').value = '';
+    S.data = await api('getAdminData'); enterApp();
+  } catch (err) { $('loginMsg').innerHTML = box('err', err.message); }
+  b.disabled = false; b.textContent = 'Log in';
+});
+
+$('ownerForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const r = await call('createOwner', $('ou').value, $('on').value, $('op').value);
+    saveToken(r.token); S.user = r.user;
+    S.data = await api('getAdminData'); enterApp(); toast('Owner account created. You’re logged in.');
+  } catch (err) { $('ownerMsg').innerHTML = box('err', err.message); }
+});
+
+$('logout').addEventListener('click', async () => {
+  try { await call('logout', S.token); } catch (e) {}
+  saveToken(null); S.user = null; S.data = null; S.sel = null; showAuth('You’re logged out.');
+});
+
+function enterApp() {
+  $('auth').hidden = true; $('app').hidden = false; $('nav').hidden = false;
+  $('who').textContent = `${S.user.name} (${S.user.role})`;
+  const owner = S.user.role === 'Owner';
+  $('navStaff').hidden = !owner;
+  $('sheet').hidden = !(owner && S.data && S.data.sheetUrl);
+  if (owner && S.data) $('sheet').href = S.data.sheetUrl;
+  setView('review');
+}
+
+function setView(v) {
+  S.view = v;
+  if (v !== 'staff') $('credBox').innerHTML = '';
+  ['review', 'staff', 'password'].forEach(k => { $('v-' + k).hidden = k !== v; });
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  if (v === 'review') render();
+  if (v === 'staff') loadStaff();
+  if (v === 'password') { $('pwMsg').innerHTML = ''; $('pwForm').reset(); }
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
+
+// ---- review ----
+async function refresh() {
+  try { S.data = await api('getAdminData'); render(); } catch (e) { if (e.message !== 'Logged out') toast(e.message, true); }
+}
+
+function rows() {
+  const q = S.q.toLowerCase();
+  return S.data.submissions
+    .filter(s => S.tab === 'all' || s.status === S.tab)
+    .filter(s => !q || [s.name, s.email, s.assignment, s.cls].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => S.tab === 'Pending review' ? a.submittedAt.localeCompare(b.submittedAt) : b.submittedAt.localeCompare(a.submittedAt));
+}
+
+function render() {
+  if (!S.data) return;
+  const st = S.data.stats;
+  $('stats').innerHTML = [
+    [st.pending, 'Waiting for review', st.pending > 0],
+    [st.clearedToday, 'Cleared today'],
+    [st.clearedWeek, 'Cleared in last 7 days'],
+    [st.avgReviewHours == null ? '—' : st.avgReviewHours + ' h', 'Average time to review'],
+  ].map(([n, l, hot]) => `<div class="stat ${hot ? 'hot' : ''}"><b>${n}</b><span>${l}</span></div>`).join('');
+  const count = k => k === 'all' ? S.data.submissions.length : S.data.submissions.filter(s => s.status === k).length;
+  $('tabs').innerHTML = TABS.map(([k, l]) => `<button class="tab ${S.tab === k ? 'on' : ''}" data-tab="${k}">${l}<small>(${count(k)})</small></button>`).join('')
+    + '<button class="tab" id="refresh">↻ Refresh</button>';
+  const list = rows();
+  $('list').innerHTML = list.length
+    ? `<table><thead><tr><th>Submitted</th><th>Student</th><th>Assignment</th><th class="cl">Class</th><th>Status</th></tr></thead><tbody>${
+        list.map(s => `<tr data-id="${esc(s.id)}" tabindex="0" class="${S.sel === s.id ? 'on' : ''}">
+          <td class="t">${when(s.submittedAt)}</td>
+          <td><div class="nm">${esc(s.name)}</div><div class="em">${esc(s.email)}</div></td>
+          <td>${esc(s.assignment)}</td><td class="cl muted">${esc(s.cls)}</td>
+          <td><span class="st ${CLS[s.status]}">${esc(s.status)}</span></td></tr>`).join('')}</tbody></table>`
+    : `<p class="empty">${S.tab === 'Pending review' && !S.q ? 'Nothing waiting for review.' : 'No submissions match.'}</p>`;
+  renderPanel();
+}
+
+function shortLink(l) {
+  return l.replace(/^https?:\/{2}/, '').slice(0, 48);
+}
+
+function shotSrc(s) {
+  if (/^data:/.test(s.screenshot)) return s.screenshot;
+  return s.screenshotId ? 'https:\/\/drive.google.com/thumbnail?id=' + encodeURIComponent(s.screenshotId) + '&sz=w1200' : '';
+}
+
+function renderPanel() {
+  const s = S.data.submissions.find(x => x.id === S.sel);
+  const p = $('panel');
+  p.classList.toggle('show', !!s);
+  if (!s) { p.innerHTML = '<div class="hintp">Select a submission to review it.</div>'; return; }
+  const src = shotSrc(s);
+  const links = s.links.length ? s.links.map(l => `<a href="${esc(l)}" target="_blank" rel="noopener">${esc(shortLink(l))}</a>`).join('<br>') : '—';
+  let foot = '';
+  if (s.status === 'Pending review') {
+    foot = S.returning
+      ? `<div class="ret">
+           <label for="reasonPick">Why is it being returned?</label>
+           <select id="reasonPick"><option value="">Choose a reason…</option>${REASONS.map(r => `<option>${esc(r)}</option>`).join('')}</select>
+           <label for="reasonMore">Details for the student</label>
+           <span class="hint">Optional, unless you chose “Other”.</span>
+           <textarea id="reasonMore" placeholder="e.g. Please include the whole Canvas page with the submission time."></textarea>
+           <p class="muted">The reason is emailed to ${esc(s.email)} and shown on their form.</p>
+           <div class="acts"><button class="btn no" data-act="return" ${S.busy ? 'disabled' : ''}>Return to student</button><button class="btn plain" data-act="cancel">Cancel</button></div>
+         </div>`
+      : `<p class="muted" style="margin-top:16px">The student will be emailed at ${esc(s.email)}.</p>
+         <div class="acts"><button class="btn go" data-act="approve" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Saving…' : 'Approve and clear'}</button><button class="btn no" data-act="ask">Return…</button></div>`;
+  } else {
+    foot = `<div class="decided ${CLS[s.status]}"><b>${esc(s.status)}</b> ${full(s.reviewedAt)} by ${esc(s.reviewedBy || '—')}${s.reviewNote ? `<br>Reason: ${esc(s.reviewNote)}` : ''}</div>`;
+  }
+  p.innerHTML = `<div class="pin">
+    <button class="btn plain close" data-act="close">← Back to list</button>
+    <h2>${esc(s.assignment)}</h2><div class="muted">${esc(s.id)}</div>
+    ${src ? `<img class="shot" src="${esc(src)}" data-zoom="${esc(src)}" alt="Proof screenshot">` : '<div class="noshot">No screenshot preview</div>'}
+    ${s.screenshot && !/^data:/.test(s.screenshot) ? `<a href="${esc(s.screenshot)}" target="_blank" rel="noopener" style="font-size:14px">Open full screenshot</a>` : ''}
+    <dl><dt>Student</dt><dd>${esc(s.name)}</dd><dt>Email</dt><dd>${esc(s.email)}</dd>
+      <dt>Class</dt><dd>${esc(s.cls) || '—'}</dd><dt>Submitted</dt><dd>${full(s.submittedAt)}</dd><dt>Links</dt><dd>${links}</dd></dl>
+    ${s.note ? `<div class="quote">${esc(s.note)}</div>` : ''}
+    ${foot}</div>`;
+}
+
+async function decide(decision) {
+  let reason = '';
+  if (decision === 'return') {
+    const pick = $('reasonPick').value, more = $('reasonMore').value.trim();
+    if (!pick) { toast('Choose a reason first', true); return; }
+    if (pick.indexOf('Other') === 0 && !more) { toast('Add details for “Other”', true); return; }
+    reason = pick.indexOf('Other') === 0 ? more : pick + (more ? ' — ' + more : '');
+  }
+  const id = S.sel;
+  S.busy = true; renderPanel();
+  try {
+    const r = await api('reviewSubmission', id, decision, reason);
+    S.data = r;
+    const what = decision === 'approve' ? 'Approved' : 'Returned';
+    toast(r.email && r.email.sent ? `${what} — email sent to ${r.email.to}` : `${what} — no email sent (demo address or emails turned off)`);
+    S.returning = false;
+    const next = S.tab === 'Pending review' ? rows()[0] : null;
+    S.sel = next ? next.id : id;
+  } catch (e) { if (e.message !== 'Logged out') toast(e.message, true); }
+  S.busy = false; render();
+}
+
+function select(id) { S.sel = id; S.returning = false; render(); }
+$('list').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) select(tr.dataset.id); });
+$('list').addEventListener('keydown', e => { const tr = e.target.closest('tr[data-id]'); if (tr && e.key === 'Enter') select(tr.dataset.id); });
+$('panel').addEventListener('click', e => {
+  const z = e.target.closest('[data-zoom]');
+  if (z) { const o = document.createElement('div'); o.className = 'zoom'; o.innerHTML = `<img src="${esc(z.dataset.zoom)}" alt="">`; o.onclick = () => o.remove(); document.body.appendChild(o); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'approve') decide('approve');
+  else if (act === 'return') decide('return');
+  else if (act === 'ask') { S.returning = true; renderPanel(); $('reasonPick').focus(); }
+  else if (act === 'cancel') { S.returning = false; renderPanel(); }
+  else if (act === 'close') { S.sel = null; render(); }
+});
+$('tabs').addEventListener('click', e => {
+  if (e.target.closest('#refresh')) { refresh().then(() => toast('Up to date')); return; }
+  const b = e.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; render(); }
+});
+$('q').addEventListener('input', e => { S.q = e.target.value.trim(); render(); });
+
+// ---- staff management (Owner) ----
+function genPassword() {
+  const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const a = new Uint32Array(10); crypto.getRandomValues(a);
+  return Array.from(a, n => chars[n % chars.length]).join('');
+}
+$('gen').addEventListener('click', () => { $('ap').value = genPassword(); });
+
+async function loadStaff() {
+  try { S.staff = await api('listAccounts'); renderStaff(); }
+  catch (e) { if (e.message !== 'Logged out') $('staffList').innerHTML = box('err', e.message); }
+}
+
+function renderStaff() {
+  $('staffList').innerHTML = `<table class="staff"><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th class="cl">Last login</th><th>Actions</th></tr></thead><tbody>${
+    S.staff.map(a => {
+      const me = a.username === S.user.username;
+      const reset = S.resetFor === a.username
+        ? `<div class="inline"><input type="text" id="rp" placeholder="New password" autocomplete="off"><button class="btn plain sm" data-gen-reset>Generate</button><button class="btn pri sm" data-save-reset="${esc(a.username)}">Save</button><button class="btn plain sm" data-cancel-reset>Cancel</button></div>`
+        : `<button class="btn plain sm" data-reset="${esc(a.username)}">Reset password</button>`;
+      const toggle = me ? '<span class="muted">(you)</span>'
+        : `<button class="btn plain sm" data-active="${esc(a.username)}" data-to="${a.active ? 'off' : 'on'}">${a.active ? 'Turn off' : 'Turn on'}</button>`;
+      return `<tr><td class="nm">${esc(a.name)}</td><td>${esc(a.username)}</td><td>${esc(a.role)}</td>
+        <td><span class="st ${a.active ? 'c' : 'off'}">${a.active ? 'Active' : 'Off'}</span></td>
+        <td class="cl t">${a.lastLogin ? full(a.lastLogin) : 'Never'}</td><td>${reset}${toggle}</td></tr>`;
+    }).join('')}</tbody></table>`;
+}
+
+function showCred(name, username, password) {
+  $('credBox').innerHTML = `<div class="cred">Give these to <b>${esc(name)}</b>:<br>Username: <code>${esc(username)}</code> &nbsp; Password: <code>${esc(password)}</code>
+    <br><button class="btn plain sm" id="copyCred" style="margin-top:10px">Copy</button> <span class="muted">They can change the password after logging in. This box disappears when you leave the page.</span></div>`;
+  $('copyCred').onclick = () => {
+    const text = `Tutors staff login\nUsername: ${username}\nPassword: ${password}`;
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('Copied'), () => toast('Couldn’t copy. Select the text instead.', true));
+  };
+}
+
+$('addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('an').value.trim(), username = $('au').value.trim().toLowerCase(), pw = $('ap').value;
+  try {
+    S.staff = await api('createAccount', username, name, $('ar').value, pw);
+    renderStaff(); showCred(name, username, pw); e.target.reset(); toast('Login created');
+  } catch (err) { if (err.message !== 'Logged out') toast(err.message, true); }
+});
+
+$('staffList').addEventListener('click', async e => {
+  const t = e.target;
+  if (t.closest('[data-reset]')) { S.resetFor = t.closest('[data-reset]').dataset.reset; renderStaff(); $('rp').focus(); return; }
+  if (t.closest('[data-cancel-reset]')) { S.resetFor = null; renderStaff(); return; }
+  if (t.closest('[data-gen-reset]')) { $('rp').value = genPassword(); return; }
+  const save = t.closest('[data-save-reset]');
+  if (save) {
+    const u = save.dataset.saveReset, pw = $('rp').value;
+    try {
+      S.staff = await api('resetPassword', u, pw); S.resetFor = null; renderStaff();
+      const acc = S.staff.find(a => a.username === u); showCred(acc ? acc.name : u, u, pw); toast('Password reset');
+    } catch (err) { if (err.message !== 'Logged out') toast(err.message, true); }
+    return;
+  }
+  const act = t.closest('[data-active]');
+  if (act) {
+    try { S.staff = await api('setAccountActive', act.dataset.active, act.dataset.to === 'on'); renderStaff(); toast(act.dataset.to === 'on' ? 'Account turned on' : 'Account turned off'); }
+    catch (err) { if (err.message !== 'Logged out') toast(err.message, true); }
+  }
+});
+
+// ---- change password ----
+$('pwForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if ($('pn').value !== $('pn2').value) { $('pwMsg').innerHTML = box('err', 'The new passwords don’t match.'); return; }
+  try {
+    await api('changeMyPassword', $('pc').value, $('pn').value);
+    e.target.reset(); $('pwMsg').innerHTML = box('ok', 'Password changed.');
+  } catch (err) { if (err.message !== 'Logged out') $('pwMsg').innerHTML = box('err', err.message); }
+});
+
+let tt;
+function toast(text, err) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const el = document.createElement('div'); el.className = 'toast' + (err ? ' err' : ''); el.textContent = text;
+  document.body.appendChild(el); clearTimeout(tt); tt = setTimeout(() => el.remove(), 3200);
+}
+
+start();
+}
+</script>
+</body>
+</html>
