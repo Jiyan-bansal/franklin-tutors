@@ -19,6 +19,8 @@
 // ===== SETTINGS — change these =====
 const CONFIG = {
   SCHOOL_DOMAIN: '',          // e.g. 'franklinschool.org'. Leave blank while testing.
+  ALLOW_TYPED_EMAIL: true,    // if Google doesn't share the student's email (personal Gmail testing), let them type it.
+                              // Set to false once the app runs on the school's Google account.
   SEND_EMAILS: true,          // receipt + decision emails to students
   MAX_FILE_MB: 8,             // max screenshot size
   SESSION_HOURS: 6,           // staff stay logged in this long (max 6)
@@ -51,15 +53,27 @@ function doGet(e) {
 // ---------------- Student API (Submit.html) ----------------
 
 function getMySubmissions() {
-  const email = requireUser_();
+  const email = currentUser_();
+  if (!email) {
+    if (!CONFIG.ALLOW_TYPED_EMAIL) throw new Error('Sign in with your school Google account to continue.');
+    return { email: '', needsEmail: true, lastName: '', submissions: [] };
+  }
+  checkDomain_(email);
   const mine = readSubs_().filter(s => s['Student Email'] === email).map(toClient_)
     .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
-  return { email: email, lastName: mine.length ? mine[0].name : '', submissions: mine };
+  return { email: email, needsEmail: false, lastName: mine.length ? mine[0].name : '', submissions: mine };
 }
 
 function submitProof(p) {
-  const email = requireUser_();
   p = p || {};
+  let email = currentUser_();
+  const typed = !email;
+  if (typed) {
+    if (!CONFIG.ALLOW_TYPED_EMAIL) throw new Error('Sign in with your school Google account to continue.');
+    email = String(p.email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Enter a valid email address.');
+  }
+  checkDomain_(email);
   const name = clean_(p.name, 100);
   const assignment = clean_(p.assignment, 200);
   const cls = clean_(p.cls, 100);
@@ -83,12 +97,16 @@ function submitProof(p) {
     'Assignment': assignment, 'Links': links.join('\n'), 'Screenshot': file.getUrl(), 'Student Note': note,
     'Status': STATUS.PENDING,
   };
-  sheet_(SHEETS.SUBS).appendRow(HEADERS.map(h => row[h] !== undefined ? row[h] : ''));
+  appendSub_(row);
 
-  log_(email, 'submitted', id);
+  log_(email, typed ? 'submitted (email typed, not verified by Google)' : 'submitted', id);
   notify_(email, 'Received: ' + assignment + ' (' + id + ')',
     'Hi ' + firstName_(name) + ',\n\nYour Tutors clearance proof for "' + assignment + '" was received.\n' +
     'Reference: ' + id + '\nYou will get another email once it has been reviewed.\n\n' + CONFIG.FROM_NAME);
+  if (typed) {
+    const mine = readSubs_().filter(s => s['ID'] === id).map(toClient_);
+    return { email: email, needsEmail: true, lastName: name, submissions: mine, receiptId: id };
+  }
   const out = getMySubmissions();
   out.receiptId = id;
   return out;
@@ -215,6 +233,30 @@ function reviewSubmission(token, id, decision, reason) {
   return out;
 }
 
+/** Sends a submission's screenshot to a logged-in staff member, whatever Google account they use. */
+function getScreenshot(token, id) {
+  auth_(token);
+  const sub = readSubs_().find(x => x['ID'] === id);
+  if (!sub) throw new Error('Submission not found.');
+  const fid = fileId_(sub['Screenshot']);
+  if (!fid) throw new Error('This submission has no screenshot.');
+  let file;
+  try { file = DriveApp.getFileById(fid); } catch (err) { throw new Error('The screenshot file was deleted or moved out of Drive.'); }
+  const blob = file.getBlob();
+  const bytes = blob.getBytes();
+  if (bytes.length > 12 * 1024 * 1024) throw new Error('Screenshot is too large to show here. Open it from the Drive folder instead.');
+  const mime = blob.getContentType() || 'image/png';
+  const out = { mime: mime, data: Utilities.base64Encode(bytes), name: file.getName(), thumb: '', thumbMime: '' };
+  if (mime.indexOf('image/') !== 0) {
+    // PDFs: also send Drive's picture of the first page so the portal can show a preview
+    try {
+      const t = file.getThumbnail();
+      if (t) { out.thumb = Utilities.base64Encode(t.getBytes()); out.thumbMime = t.getContentType() || 'image/png'; }
+    } catch (err) { /* no preview available — the "Open" button still works */ }
+  }
+  return out;
+}
+
 // ---------------- Owner-only: manage staff accounts ----------------
 
 function listAccounts(token) {
@@ -268,6 +310,13 @@ function setup() {
     ].map(([t, c]) => SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(t).setBackground(c).setRanges([rng]).build()));
   }
 
+  // Older sheets: add any new columns to the end of the header row
+  const head = subs.getRange(1, 1, 1, subs.getLastColumn()).getValues()[0];
+  HEADERS.filter(h => head.indexOf(h) === -1).forEach(h => {
+    const c = subs.getLastColumn() + 1;
+    subs.getRange(1, c).setValue(h).setFontWeight('bold').setBackground('#1b1b1b').setFontColor('#ffffff');
+  });
+
   const acc = ss.getSheetByName(SHEETS.ACCOUNTS) || ss.insertSheet(SHEETS.ACCOUNTS);
   if (acc.getLastRow() === 0) {
     acc.appendRow(ACCOUNT_HEADERS);
@@ -308,7 +357,6 @@ function seedDemoData() {
     ['noah.kim@example.com', 'Noah Kim', 'Honors English', 'Annotated Bibliography', 30, STATUS.CLEARED],
     [me, 'Demo Student', 'Honors English', 'Sweat Reading Response', 50, STATUS.CLEARED],
   ];
-  const sh = sheet_(SHEETS.SUBS);
   demo.forEach((d, i) => {
     const submitted = new Date(now - d[4] * 36e5);
     const row = {
@@ -317,7 +365,7 @@ function seedDemoData() {
       'Status': d[5], 'Student Note': i === 0 ? 'Submitted on Canvas last night.' : '',
     };
     if (d[5] === STATUS.CLEARED) { row['Reviewed At'] = new Date(submitted.getTime() + 3 * 36e5); row['Reviewed By'] = 'Demo'; }
-    sh.appendRow(HEADERS.map(h => row[h] !== undefined ? row[h] : ''));
+    appendSub_(row);
   });
   Logger.log('Demo data added. (Emails to @example.com addresses are skipped on purpose.)');
 }
@@ -426,6 +474,14 @@ function readSubs_() {
   }).filter(o => o['ID']);
 }
 
+/** Appends a submission using the sheet's own header order. Returns the new row number. */
+function appendSub_(row) {
+  const sh = sheet_(SHEETS.SUBS);
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  sh.appendRow(head.map(h => row[h] !== undefined ? row[h] : ''));
+  return sh.getLastRow();
+}
+
 function update_(rowNum, updates) {
   const sh = sheet_(SHEETS.SUBS);
   const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
@@ -451,11 +507,9 @@ function currentUser_() {
   return String(Session.getActiveUser().getEmail() || '').trim().toLowerCase();
 }
 
-function requireUser_() {
-  const e = currentUser_();
-  if (!e) throw new Error('Sign in with your school Google account to continue.');
+function checkDomain_(e) {
   if (CONFIG.SCHOOL_DOMAIN && !e.endsWith('@' + CONFIG.SCHOOL_DOMAIN.toLowerCase())) {
-    throw new Error('Please sign in with your school account.');
+    throw new Error('Please use your school email (@' + CONFIG.SCHOOL_DOMAIN + ').');
   }
   return e;
 }

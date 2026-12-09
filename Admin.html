@@ -236,7 +236,7 @@ const REASONS = [
   'Link doesn’t open (check the sharing settings)',
   'Other (explain below)',
 ];
-const S = { token: null, user: null, data: null, view: 'review', tab: 'Pending review', q: '', sel: null, returning: false, busy: false, staff: null, resetFor: null };
+const S = { token: null, user: null, data: null, view: 'review', tab: 'Pending review', q: '', sel: null, returning: false, busy: false, staff: null, resetFor: null, shots: {} };
 
 // ---- session ----
 function saveToken(t) { S.token = t; try { t ? sessionStorage.setItem('tc_token', t) : sessionStorage.removeItem('tc_token'); } catch (e) {} }
@@ -365,9 +365,44 @@ function shortLink(l) {
   return l.replace(/^https?:\/{2}/, '').slice(0, 48);
 }
 
-function shotSrc(s) {
-  if (/^data:/.test(s.screenshot)) return s.screenshot;
-  return s.screenshotId ? 'https:\/\/drive.google.com/thumbnail?id=' + encodeURIComponent(s.screenshotId) + '&sz=w1200' : '';
+// Screenshots are fetched through the app (not straight from Drive), so every staff login can see them.
+async function loadShot(s) {
+  if (!s.screenshot) return;
+  const have = S.shots[s.id];
+  if (have && have !== 'loading') { showShot(s.id); return; }
+  if (have === 'loading') return;
+  if (/^data:/.test(s.screenshot)) {
+    S.shots[s.id] = 'loading';
+    try {
+      const b = await (await fetch(s.screenshot)).blob();
+      S.shots[s.id] = { url: URL.createObjectURL(b), mime: b.type || 'image/png' };
+    } catch (e) { S.shots[s.id] = { url: s.screenshot, mime: 'image/png' }; }
+    showShot(s.id); return;
+  }
+  S.shots[s.id] = 'loading';
+  try {
+    const r = await api('getScreenshot', s.id);
+    const bin = atob(r.data), arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    S.shots[s.id] = { url: URL.createObjectURL(new Blob([arr], {type: r.mime})), mime: r.mime,
+      thumb: r.thumb ? 'data:' + (r.thumbMime || 'image/png') + ';base64,' + r.thumb : '' };
+  } catch (e) {
+    delete S.shots[s.id];
+    if (S.sel === s.id && $('shotBox')) $('shotBox').innerHTML = '<div class="noshot">Couldn’t load the screenshot: ' + esc(e.message) + '</div>';
+    return;
+  }
+  showShot(s.id);
+}
+
+function showShot(id) {
+  const box = $('shotBox'), sh = S.shots[id];
+  if (!box || S.sel !== id || !sh || sh === 'loading') return;
+  const isImg = sh.mime.indexOf('image/') === 0;
+  let view;
+  if (isImg) view = `<img class="shot" src="${esc(sh.url)}" data-zoom="${esc(sh.url)}" alt="Proof screenshot" title="Click to enlarge">`;
+  else if (sh.thumb) view = `<img class="shot" src="${esc(sh.thumb)}" data-open-shot="${esc(id)}" alt="First page of the PDF" title="Click to open the full PDF" style="cursor:pointer">`;
+  else view = `<div class="noshot" data-open-shot="${esc(id)}" style="cursor:pointer">PDF file. Click to open it.</div>`;
+  box.innerHTML = view + `<button class="lnk" data-open-shot="${esc(id)}" style="font-size:14px">Open ${isImg ? 'screenshot' : 'PDF'} in a new tab</button>`;
 }
 
 function renderPanel() {
@@ -375,7 +410,6 @@ function renderPanel() {
   const p = $('panel');
   p.classList.toggle('show', !!s);
   if (!s) { p.innerHTML = '<div class="hintp">Select a submission to review it.</div>'; return; }
-  const src = shotSrc(s);
   const links = s.links.length ? s.links.map(l => `<a href="${esc(l)}" target="_blank" rel="noopener">${esc(shortLink(l))}</a>`).join('<br>') : '—';
   let foot = '';
   if (s.status === 'Pending review') {
@@ -397,12 +431,12 @@ function renderPanel() {
   p.innerHTML = `<div class="pin">
     <button class="btn plain close" data-act="close">← Back to list</button>
     <h2>${esc(s.assignment)}</h2><div class="muted">${esc(s.id)}</div>
-    ${src ? `<img class="shot" src="${esc(src)}" data-zoom="${esc(src)}" alt="Proof screenshot">` : '<div class="noshot">No screenshot preview</div>'}
-    ${s.screenshot && !/^data:/.test(s.screenshot) ? `<a href="${esc(s.screenshot)}" target="_blank" rel="noopener" style="font-size:14px">Open full screenshot</a>` : ''}
+    <div id="shotBox">${s.screenshot ? '<div class="noshot">Loading screenshot…</div>' : '<div class="noshot">No screenshot</div>'}</div>
     <dl><dt>Student</dt><dd>${esc(s.name)}</dd><dt>Email</dt><dd>${esc(s.email)}</dd>
       <dt>Class</dt><dd>${esc(s.cls) || '—'}</dd><dt>Submitted</dt><dd>${full(s.submittedAt)}</dd><dt>Links</dt><dd>${links}</dd></dl>
     ${s.note ? `<div class="quote">${esc(s.note)}</div>` : ''}
     ${foot}</div>`;
+  loadShot(s);
 }
 
 async function decide(decision) {
@@ -433,6 +467,15 @@ $('list').addEventListener('keydown', e => { const tr = e.target.closest('tr[dat
 $('panel').addEventListener('click', e => {
   const z = e.target.closest('[data-zoom]');
   if (z) { const o = document.createElement('div'); o.className = 'zoom'; o.innerHTML = `<img src="${esc(z.dataset.zoom)}" alt="">`; o.onclick = () => o.remove(); document.body.appendChild(o); return; }
+  const o = e.target.closest('[data-open-shot]');
+  if (o) {
+    const sh = S.shots[o.dataset.openShot];
+    if (sh && sh.url) {
+      const w = window.open(sh.url, '_blank');
+      if (!w) toast('Your browser blocked the new tab. Click the picture to enlarge it instead.', true);
+    }
+    return;
+  }
   const a = e.target.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act;
   if (act === 'approve') decide('approve');

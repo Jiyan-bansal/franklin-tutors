@@ -80,10 +80,11 @@
   </div>
 
   <form id="form" novalidate>
-    <div class="f">
-      <label for="email">School email</label>
-      <span class="hint">Filled in automatically from your Google sign-in. Your confirmation and decision emails go here.</span>
-      <input type="text" id="email" readonly value="Loading…">
+    <div class="f" id="f-email">
+      <label for="email">School email <span class="star" id="emailStar" hidden>*</span></label>
+      <span class="hint" id="emailHint">Filled in automatically from your Google sign-in. Your confirmation and decision emails go here.</span>
+      <span class="msg">Enter a valid email address.</span>
+      <input type="text" id="email" readonly value="Loading…" autocomplete="email" inputmode="email">
     </div>
     <div class="f" id="f-name">
       <label for="name">Full name <span class="star">*</span></label>
@@ -146,7 +147,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = iso => iso ? new Date(iso).toLocaleDateString(undefined, {month:'short', day:'numeric'}) : '';
 const MAX_MB = 8;
-let file = null, busy = false;
+let file = null, busy = false, needsEmail = false, sessionSubs = [];
 
 function alertBox(kind, title, text) {
   $('alert').innerHTML = kind ? `<div class="alert ${kind}" role="alert"><h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}</div>` : '';
@@ -154,7 +155,12 @@ function alertBox(kind, title, text) {
 }
 
 function renderMine(list) {
-  if (!list.length) { $('mine').innerHTML = '<p class="none">You haven’t submitted anything yet.</p>'; return; }
+  if (!list.length) {
+    $('mine').innerHTML = needsEmail
+      ? '<p class="none">Sign in with your school Google account to see all your past submissions. Anything you submit now will show here.</p>'
+      : '<p class="none">You haven’t submitted anything yet.</p>';
+    return;
+  }
   const cls = {'Pending review': 'p', 'Cleared': 'c', 'Returned': 'r'};
   $('mine').innerHTML = `<table><thead><tr><th>Date</th><th>Assignment</th><th>Status</th></tr></thead><tbody>${
     list.map(s => `<tr><td class="d">${fmt(s.submittedAt)}</td>
@@ -164,11 +170,21 @@ function renderMine(list) {
 }
 
 async function load() {
-  const slow = setTimeout(() => { if ($('acct').textContent === '') alertBox('err', 'This is taking too long', 'The most common cause: your browser is signed into more than one Google account. Open this link in an Incognito/Private window and sign in with only your school account.'); }, 12000);
+  let loaded = false;
+  const slow = setTimeout(() => { if (!loaded) alertBox('err', 'This is taking too long', 'The most common cause: your browser is signed into more than one Google account. Open this link in an Incognito/Private window and sign in with only your school account.'); }, 12000);
   try {
     const d = await api('getMySubmissions');
-    $('acct').textContent = 'Signed in as ' + d.email;
-    $('email').value = d.email;
+    loaded = true;
+    needsEmail = !!d.needsEmail;
+    if (needsEmail) {
+      $('acct').textContent = '';
+      const e = $('email'); e.readOnly = false; e.value = ''; e.placeholder = 'you@school.org';
+      $('emailStar').hidden = false;
+      $('emailHint').textContent = 'Type your school email. Your confirmation and decision emails go here.';
+    } else {
+      $('acct').textContent = 'Signed in as ' + d.email;
+      $('email').value = d.email;
+    }
     if (d.lastName && !$('name').value) $('name').value = d.lastName;
     clearTimeout(slow);
     renderMine(d.submissions);
@@ -201,6 +217,7 @@ $('form').addEventListener('submit', async e => {
   const v = id => $(id).value.trim();
   const links = v('links').split(/\s+/).filter(Boolean);
   const checks = [
+    ['f-email', needsEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))],
     ['f-name', !v('name')],
     ['f-assignment', !v('assignment')],
     ['f-links', links.some(l => !/^https?:\/\/\S+$/i.test(l))],
@@ -214,9 +231,9 @@ $('form').addEventListener('submit', async e => {
   busy = true; $('submit').disabled = true; $('submit').textContent = 'Submitting…';
   const slowSubmit = setTimeout(() => alertBox('err', 'Still sending…', 'If this doesn’t finish, you may be signed into more than one Google account. Open the link in an Incognito/Private window with only your school account.'), 25000);
   try {
-    const d = await api('submitProof', { name: v('name'), assignment: v('assignment'), cls: v('cls'),
+    const d = await api('submitProof', { email: needsEmail ? v('email') : '', name: v('name'), assignment: v('assignment'), cls: v('cls'),
       links: links.join('\n'), note: v('note'), file });
-    renderMine(d.submissions);
+    if (needsEmail) { sessionSubs = d.submissions.concat(sessionSubs); renderMine(sessionSubs); } else renderMine(d.submissions);
     alertBox();
     $('doneEmail').textContent = $('email').value;
     $('form').hidden = true; $('done').hidden = false; $('done').focus();
